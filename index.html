@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wear Magnolia - Preview Premium</title>
+    <style>
+        /* --- ESTILO BASE MINIMALISTA --- */
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #faf9f6; /* Fondo beige claro */
+            color: #111;
+            overflow-x: hidden;
+        }
+
+        /* --- MENÚ SUPERIOR PREMIUM --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #fff;
+            border-bottom: 1px solid #f2f0eb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .menu-icon {
+            font-size: 20px;
+            cursor: pointer;
+        }
+        .logo {
+            font-size: 18px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        .cart-icon {
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* --- BANNER PRINCIPAL --- */
+        .banner {
+            width: 100%;
+            height: 200px;
+            background-image: linear-gradient(rgba(0,0,0,0.15), rgba(0,0,0,0.25)), url('imagenes/foto-banner.jpg'); 
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .banner h2 {
+            color: #fff;
+            font-weight: 300;
+            font-size: 22px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.3);
+        }
+
+        .seccion-titulo {
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 30px 0 15px 0;
+            font-weight: 400;
+            color: #555;
+        }
+
+        /* --- GRID DE PRODUCTOS DINÁMICO --- */
+        .grid-productos {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 0 12px 35px 12px;
+            align-items: start; /* Evita que las tarjetas se estiren a la fuerza */
+        }
+        .producto-card {
+            background: #fff;
+            padding-bottom: 15px;
+            text-align: center;
+            border: 1px solid #f2f0eb;
+            cursor: pointer; 
+            transition: transform 0.2s ease;
+            overflow: hidden;
+            border-radius: 4px;
+        }
+        .producto-card:active {
+            transform: scale(0.98); 
+        }
+        
+        /* ¡AQUÍ ADAPTAMOS EL CUADRO A LA IMAGEN! */
+        .producto-card img {
+            width: 100%;
+            height: auto;        /* ¡Clave! La altura se adapta solita al tamaño real */
+            display: block;
+        }
+        
+        .titulo-prod {
+            font-size: 11px;
+            margin: 12px 0 4px 0;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0 5px;
+        }
+        .precio-prod {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        /* --- PANTALLA MODAL FLOTANTE --- */
+        .modal {
+            display: none; 
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px); 
+            z-index: 1000;
+            justify-content: center;
+            align-items: flex-end; 
+        }
+        .modal-content {
+            background-color: #fff;
+            width: 100%;
+            max-width: 450px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 25px;
+            box-sizing: border-box;
+            animation: slideUp 0.3s ease-out;
+            position: relative;
+            max-height: 90vh; 
+            overflow-y: auto;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #888;
+            z-index: 10;
+        }
+        
+        /* IMAGEN DEL MODAL TAMBIÉN ADAPTADA */
+        .modal-img {
+            width: 100%;
+            height: auto;       /* El cuadro blanco del modal también se ajusta a la foto */
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .modal-titulo {
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin: 0 0 5px 0;
+        }
+        .modal-precio {
+            font-size: 16px;
+            font-weight: bold;
+            color: #111;
+            margin-bottom: 15px;
+        }
+        .modal-descripcion {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+        
+        /* Selector de Tallas Simulado */
+        .tallas-container {
+            margin-bottom: 20px;
+        }
+        .tallas-titulo {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #777;
+            margin-bottom: 8px;
+        }
+        .tallas-box {
+            display: flex;
+            gap: 10px;
+        }
+        .talla-item {
+            border: 1px solid #ccc;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .talla-item.selected {
+            border-color: #111;
+            background: #111;
+            color: #fff;
+        }
+
+        /* Botón de WhatsApp Premium */
+        .btn-whatsapp {
+            display: block;
+            background-color: #111;
+            color: #fff;
+            text-decoration: none;
+            text-align: center;
+            padding: 12px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-whatsapp:hover {
+            background-color: #25D366;
+        }
+
+        .footer-demo {
+            text-align: center;
+            padding: 25px;
+            font-size: 10px;
+            color: #999;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            background: #fff;
+            border-top: 1px solid #f2f0eb;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="menu-icon">☰</div>
+        <div class="logo">Wear Magnolia</div>
+        <div class="cart-icon"></div>
+    </header>
+
+    <div class="banner">
+        <h2>Satin Collection ✨</h2>
+    </div>
+
+    <div class="seccion-titulo">New In / Recién Llegado</div>
+
+    <div class="grid-productos">
+        
+        <div class="producto-card" onclick="openModal('modal1')">
+            <img src="imagenes/vestido1.jpg.jpeg" alt="Vestido Satín Rosa">
+            <div class="titulo-prod">Vestido Satín Rosa</div>
+            <div class="precio-prod">$35.00</div>
+        </div>
+
+        <div class="producto-card" onclick="openModal('modal2')">
+            <img src="imagenes/vestido2.jpeg" alt="Satin Black Dress">
+            <div class="titulo-prod">Satin Black Dress</div>
+            <div class="precio-prod">$38.00</div>
+        </div>
+
+        <div class="producto-card" onclick="openModal('modal3')">
+            <img src="imagenes/vestido3.jpeg" alt="Blusa Ivory White">
+            <div class="titulo-prod">Blusa Ivory White</div>
+            <div class="precio-prod">$25.00</div>
+        </div>
+
+        <div class="producto-card" onclick="openModal('modal4')">
+            <img src="imagenes/vestido4.jpeg" alt="Bikini Vibe">
+            <div class="titulo-prod">Bikini Vibe 🌴</div>
+            <div class="precio-prod">$30.00</div>
+        </div>
+
+    </div>
+
+    <div id="modal1" class="modal" onclick="closeModal(event, 'modal1')">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('modal1').style.display='none'">&times;</span>
+            <img src="imagenes/vestido1.jpg.jpeg" class="modal-img" alt="Vestido Satín Rosa">
+            <h3 class="modal-titulo">Vestido Satín Rosa</h3>
+            <div class="modal-precio">$35.00</div>
+            <p class="modal-descripcion">Vestido elegante con acabado satinado premium. Perfecto para eventos de noche o citas exclusivas. Tela fresca, fluida y con un brillo espectacular.</p>
+            <div class="tallas-container">
+                <div class="tallas-titulo">Seleccionar Talla</div>
+                <div class="tallas-box">
+                    <div class="talla-item">S</div>
+                    <div class="talla-item selected">M</div>
+                    <div class="talla-item">L</div>
+                </div>
+            </div>
+            <a class="btn-whatsapp" href="https://wa.me/50370000000?text=%C2%A1Hola%20Wear%20Magnolia%21%20Me%20interes%C3%B3%20el%20Vestido%20Sat%C3%ADn%20Rosa%20%28%2435%29%20en%20Talla%20M%20que%20vi%20en%20su%20cat%C3%A1logo.%20%E2%9C%A8" target="_blank">Pedir por WhatsApp</a>
+        </div>
+    </div>
+
+    <div id="modal2" class="modal" onclick="closeModal(event, 'modal2')">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('modal2').style.display='none'">&times;</span>
+            <img src="imagenes/vestido2.jpeg" class="modal-img" alt="Satin Black Dress">
+            <h3 class="modal-titulo">Satin Black Dress</h3>
+            <div class="modal-precio">$38.00</div>
+            <p class="modal-descripcion">El clásico vestido negro que no puede faltar en tu clóset, reinventado con una caída satinada ultra elegante y tirantes finos ajustables.</p>
+            <div class="tallas-container">
+                <div class="tallas-titulo">Seleccionar Talla</div>
+                <div class="tallas-box">
+                    <div class="talla-item selected">S</div>
+                    <div class="talla-item">M</div>
+                    <div class="talla-item">L</div>
+                </div>
+            </div>
+            <a class="btn-whatsapp" href="https://wa.me/50370000000?text=%C2%A1Hola%20Wear%20Magnolia%21%20Me%20interes%C3%B3%20el%20Satin%20Black%20Dress%20%28%2438%29%20en%20Talla%20S%20que%20vi%20en%20su%20cat%C3%A1logo.%20%E2%9C%A8" target="_blank">Pedir por WhatsApp</a>
+        </div>
+    </div>
+
+    <div id="modal3" class="modal" onclick="closeModal(event, 'modal3')">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('modal3').style.display='none'">&times;</span>
+            <img src="imagenes/vestido3.jpeg" class="modal-img" alt="Blusa Ivory White">
+            <h3 class="modal-titulo">Blusa Ivory White</h3>
+            <div class="modal-precio">$25.00</div>
+            <p class="modal-descripcion">Blusa satinada tono marfil, ideal para armar un look sofisticado de oficina o una salida casual premium. Combina perfecto con blazers o jeans.</p>
+            <div class="tallas-container">
+                <div class="tallas-titulo">Seleccionar Talla</div>
+                <div class="tallas-box">
+                    <div class="talla-item">S</div>
+                    <div class="talla-item">M</div>
+                    <div class="talla-item selected">L</div>
+                </div>
+            </div>
+            <a class="btn-whatsapp" href="https://wa.me/50370000000?text=%C2%A1Hola%20Wear%20Magnolia%21%20Me%20interes%C3%B3%20la%20Blusa%20Ivory%20White%20%28%2425%29%20en%20Talla%20L%20que%20vi%20en%20su%20cat%C3%A1logo.%20%E2%9C%A8" target="_blank">Pedir por WhatsApp</a>
+        </div>
+    </div>
+
+    <div id="modal4" class="modal" onclick="closeModal(event, 'modal4')">
+        <div class="modal-content">
+            <span class="close-btn" onclick="document.getElementById('modal4').style.display='none'">&times;</span>
+            <img src="imagenes/vestido4.jpeg" class="modal-img" alt="Bikini Vibe">
+            <h3 class="modal-titulo">Bikini Vibe 🌴</h3>
+            <div class="modal-precio">$30.00</div>
+            <p class="modal-descripcion">Diseño exclusivo para el verano. Material elástico de alta calidad, cómodo, de secado rápido y con un corte súper favorecedor.</p>
+            <div class="tallas-container">
+                <div class="tallas-titulo">Seleccionar Talla</div>
+                <div class="tallas-box">
+                    <div class="talla-item selected">S</div>
+                    <div class="talla-item">M</div>
+                </div>
+            </div>
+            <a class="btn-whatsapp" href="https://wa.me/50370000000?text=%C2%A1Hola%20Wear%20Magnolia%21%20Me%20interes%C3%B3%20el%20Bikini%20Vibe%20%28%2430%29%20en%20Talla%20S%20que%20vi%20en%20su%20cat%C3%A1logo.%20%E2%9C%A8" target="_blank">Pedir por WhatsApp</a>
+        </div>
+    </div>
+
+    <div class="footer-demo">
+        Preview de Sistema Independiente - Programado por Ana
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = "flex";
+        }
+
+        function closeModal(event, modalId) {
+            if (event.target.id === modalId) {
+                document.getElementById(modalId).style.display = "none";
+            }
+        }
+    </script>
+
+</body>
+</html>
